@@ -9,5 +9,10 @@ function subscribe(onChange: () => void) {
 }
 
 export function useReducedMotion() {
-  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches)
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    // While the build renders the page, there is no device to ask.
+    () => false
+  )
 }

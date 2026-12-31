@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils"
 
 type PageIntroProps = {
   title: string
+  /** For a wider measure, when titles are long. */
+  titleClassName?: string
   description: string
   /** Fills the window, for a page with nothing below it. */
   fullHeight?: boolean
@@ -15,6 +17,7 @@ type PageIntroProps = {
 /** The opening of every page except home, with the moon beside the title. */
 export function PageIntro({
   title,
+  titleClassName,
   description,
   fullHeight = false,
   children,
@@ -41,7 +44,9 @@ export function PageIntro({
             : "min-h-[22rem] pt-28 lg:min-h-[27rem] lg:pb-16"
         )}
       >
-        <AnimatedTitle className="max-w-[16ch]">{title}</AnimatedTitle>
+        <AnimatedTitle className={cn("max-w-[16ch]", titleClassName)}>
+          {title}
+        </AnimatedTitle>
         <p
           className="fade-up mt-4 max-w-xs text-base text-muted-foreground sm:max-w-md lg:text-lg"
           style={{ "--delay": "350ms" } as CSSProperties}

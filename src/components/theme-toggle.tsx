@@ -8,13 +8,13 @@ const iconClass =
   "absolute size-5 transition-[rotate,scale,opacity] duration-500"
 
 export function ThemeToggle({ className }: { className?: string }) {
-  const { theme, toggleTheme } = useTheme()
+  const { toggleTheme } = useTheme()
 
   return (
     <Button
       variant="ghost"
       className={cn("relative size-10", className)}
-      aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"}
+      aria-label="Switch between light and dark theme"
       onClick={(event) => {
         const box = event.currentTarget.getBoundingClientRect()
         toggleTheme({

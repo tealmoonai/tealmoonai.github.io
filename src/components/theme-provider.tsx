@@ -22,8 +22,12 @@ const pageColors: Record<Theme, string> = { light: "#f5fbfa", dark: "#051513" }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
-/** The script in index.html has already set the class before first paint. */
+/**
+ * The script in index.html has already set the class before first paint. The
+ * build has no document, so what is rendered must not depend on the theme.
+ */
 function currentTheme(): Theme {
+  if (typeof document === "undefined") return "light"
   return document.documentElement.classList.contains("dark") ? "dark" : "light"
 }
 

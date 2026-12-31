@@ -3,10 +3,11 @@ import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 
+import { blogPosts } from "./scripts/blog-posts.ts"
 import { staticRoutes } from "./scripts/static-routes.ts"
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), staticRoutes()],
+  plugins: [react(), tailwindcss(), blogPosts(), staticRoutes()],
   resolve: {
     alias: {
       "@": resolve(import.meta.dirname, "./src"),

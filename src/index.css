@@ -2,6 +2,10 @@
 @import "tw-animate-css";
 @import "@fontsource-variable/instrument-sans/wght.css";
 @import "./styles/motion.css";
+@import "./styles/article.css";
+
+/* Blog posts are text, so don't look for class names in them. */
+@source not "./content/blog";
 
 @custom-variant dark (&:is(.dark *));
 

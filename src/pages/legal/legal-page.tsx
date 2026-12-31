@@ -1,3 +1,4 @@
+import { OnThisPage } from "@/components/on-this-page"
 import { PageIntro } from "@/components/page-intro"
 import type { LegalDocument } from "@/content/legal"
 import { contactEmail } from "@/content/site"
@@ -11,20 +12,7 @@ export function LegalPage({ document }: { document: LegalDocument }) {
         description={`Last updated: ${document.updated}`}
       />
       <div className="shell grid grid-cols-1 gap-14 py-16 lg:grid-cols-[17rem_1fr] lg:gap-20 lg:py-20">
-        <nav aria-label="On this page" className="hidden lg:block">
-          <ul className="sticky top-24 border-l">
-            {document.sections.map((section) => (
-              <li key={section.id}>
-                <a
-                  href={`#${section.id}`}
-                  className="-ml-px block border-l border-transparent py-1.5 pl-5 text-sm text-muted-foreground transition-colors hover:border-moon hover:text-foreground"
-                >
-                  {section.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <OnThisPage items={document.sections} />
         <article className="max-w-prose min-w-0 leading-relaxed text-foreground/85">
           <p>{document.intro}</p>
           {document.sections.map((section) => (

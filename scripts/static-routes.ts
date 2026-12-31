@@ -1,84 +1,91 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { join } from "node:path"
-import type { Plugin } from "vite"
+import { pathToFileURL } from "node:url"
+import { build, type Plugin } from "vite"
 
-import {
-  notFoundMeta,
-  pageMeta,
-  type PageMeta,
-} from "../src/routes/page-meta.ts"
+import { notFoundMeta } from "../src/routes/page-meta.ts"
+import { loadPosts } from "./blog-posts.ts"
+import { escapeMarkup, pageHead } from "./page-head.ts"
+import { blogFeed, llmsFullText, llmsText, sitemap } from "./site-files.ts"
+import { pageUrl, sitePages } from "./site-pages.ts"
 
-const SITE_URL = "https://tealmoonai.com"
+type Prerender = (url: string) => Promise<string>
 
-function escapeAttribute(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("<", "&lt;")
-}
+const EMPTY_ROOT = '<div id="root"></div>'
 
-function pageUrl(path: string) {
-  return path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}/`
-}
-
-function withMeta(html: string, meta: PageMeta, path?: string) {
-  const title = escapeAttribute(meta.title)
-  const description = escapeAttribute(meta.description)
-  const tags = [
-    `<title>${title}</title>`,
-    `<meta name="description" content="${description}" />`,
-    `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="TealMoon AI" />`,
-    `<meta property="og:title" content="${title}" />`,
-    `<meta property="og:description" content="${description}" />`,
-    `<meta property="og:image" content="${SITE_URL}/favicon.png" />`,
-    `<meta name="twitter:card" content="summary" />`,
-    path
-      ? `<link rel="canonical" href="${pageUrl(path)}" />\n    <meta property="og:url" content="${pageUrl(path)}" />`
-      : `<meta name="robots" content="noindex" />`,
-  ].join("\n    ")
-
-  return html.replace(/<title>.*?<\/title>/s, () => tags)
+/** Builds src/prerender.tsx for Node.js and loads it. */
+async function loadPrerender(root: string): Promise<Prerender> {
+  const outDir = join(root, "node_modules/.prerender")
+  await build({
+    root,
+    logLevel: "warn",
+    build: {
+      ssr: "src/prerender.tsx",
+      outDir,
+      emptyOutDir: true,
+      copyPublicDir: false,
+      rolldownOptions: { output: { entryFileNames: "prerender.mjs" } },
+    },
+  })
+  const url = pathToFileURL(join(outDir, "prerender.mjs")).href
+  const module = (await import(url)) as { prerender: Prerender }
+  return module.prerender
 }
 
 /**
- * GitHub Pages has no server-side routing, so this writes one HTML file per
- * route, each with its own title and description, plus 404.html and a sitemap.
+ * GitHub Pages has no server-side routing, so this writes one finished HTML
+ * file per page, plus 404.html, the sitemap, the blog feed and the llms.txt
+ * files.
  */
 export function staticRoutes(): Plugin {
-  let outDir = "dist"
+  let root = ""
+  let outDir = ""
 
   return {
     name: "static-routes",
-    apply: "build",
+    // Not for the build that loadPrerender starts.
+    apply: (config, { command }) => command === "build" && !config.build?.ssr,
     configResolved(config) {
+      root = config.root
       outDir = join(config.root, config.build.outDir)
     },
-    async closeBundle() {
-      const template = await readFile(join(outDir, "index.html"), "utf8")
-      const routes = Object.entries(pageMeta)
+    async closeBundle(error) {
+      if (error) return
 
-      for (const [path, meta] of routes) {
-        const folder = join(outDir, path)
+      const template = await readFile(join(outDir, "index.html"), "utf8")
+      if (!template.includes(EMPTY_ROOT))
+        throw new Error("index.html has no empty root element")
+      const withHead = (head: string) =>
+        template.replace(/<title>.*?<\/title>/s, () => head)
+
+      const posts = loadPosts()
+      const pages = sitePages(posts)
+      const prerender = await loadPrerender(root)
+
+      for (const page of pages) {
+        const content = await prerender(pageUrl(page.path))
+        const folder = join(outDir, page.path)
         await mkdir(folder, { recursive: true })
         await writeFile(
           join(folder, "index.html"),
-          withMeta(template, meta, path)
+          withHead(pageHead(page)).replace(
+            EMPTY_ROOT,
+            () => `<div id="root" data-path="${page.path}">${content}</div>`
+          )
         )
       }
 
-      await writeFile(
-        join(outDir, "404.html"),
-        withMeta(template, notFoundMeta)
-      )
-
-      const urls = routes
-        .map(([path]) => `  <url><loc>${pageUrl(path)}</loc></url>`)
-        .join("\n")
-      await writeFile(
-        join(outDir, "sitemap.xml"),
-        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
-      )
+      const files = {
+        "404.html": withHead(
+          `<title>${escapeMarkup(notFoundMeta.title)}</title>\n    <meta name="description" content="${escapeMarkup(notFoundMeta.description)}" />\n    <meta name="robots" content="noindex" />`
+        ),
+        "sitemap.xml": sitemap(pages),
+        "blog/feed.xml": blogFeed(posts),
+        "llms.txt": llmsText(posts),
+        "llms-full.txt": llmsFullText(posts),
+      }
+      for (const [name, text] of Object.entries(files))
+        await writeFile(join(outDir, name), text)
     },
   }
 }

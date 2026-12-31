@@ -40,20 +40,22 @@ Then open http://localhost:5173.
 | Path | What is there |
 | --- | --- |
 | `src/content/` | Text and data: models, roadmap, links, privacy policy and terms |
+| `src/content/blog/` | Blog posts, one Markdown file each |
 | `src/pages/` | One folder per page |
 | `src/components/` | Shared components, including the moon and particle scenes |
 | `src/routes/` | Page addresses, titles and descriptions |
 | `src/index.css` | Colors for the light and dark themes |
 | `src/styles/motion.css` | Animations |
 | `public/` | Files served as they are, such as the favicon and domain name |
-| `scripts/static-routes.ts` | Writes an HTML file for each page, `404.html` and the sitemap |
+| `scripts/` | Build steps: turns blog posts into pages, and writes the HTML of each page, `404.html`, the sitemap, the blog feed and `llms.txt` |
 
 ### Common changes
 
+- **Add a blog post:** create `src/content/blog/<slug>.md`, which becomes `/blog/<slug>/`. Start it with the title, description, topic and date, as the other posts do. Topics are listed in `src/content/blog-topics.ts`. After a later edit, add an `updated` date. The build stops if a post links to a page that doesn't exist.
 - **Update the roadmap or the Wind F1 details:** edit `src/content/models.ts`.
 - **Change the contact email, links or menu:** edit `src/content/site.ts`.
 - **Change the privacy policy or terms:** edit `src/content/legal.ts`, and update the date.
-- **Add a page:** add its address to `paths.ts`, its title and description to `page-meta.ts`, and its route to `router.tsx`, all in `src/routes/`. Then create its folder in `src/pages/`.
+- **Add a page:** add its address to `paths.ts`, its title and description to `page-meta.ts`, and its route to `routes.tsx`, all in `src/routes/`. Then create its folder in `src/pages/`.
 
 ## Deployment
 

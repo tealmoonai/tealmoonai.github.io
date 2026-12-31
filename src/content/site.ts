@@ -13,6 +13,7 @@ export const mainNav = [
   { label: "Mission", to: paths.mission },
   { label: "Models", to: paths.models },
   { label: "Custom AI", to: paths.custom },
+  { label: "Blog", to: paths.blog },
 ]
 
 export const legalNav = [
