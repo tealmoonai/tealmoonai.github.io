@@ -1,0 +1,220 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/instrument-sans/wght.css";
+@import "./styles/motion.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Day: pale sky over shallow water. */
+:root {
+  color-scheme: light;
+  --background: #f5fbfa;
+  --foreground: #08211e;
+  --card: #ffffff;
+  --card-foreground: #08211e;
+  --popover: #ffffff;
+  --popover-foreground: #08211e;
+  --primary: #0b6156;
+  --primary-foreground: #f2fffc;
+  --secondary: #dcf0ec;
+  --secondary-foreground: #08211e;
+  --muted: #e8f5f2;
+  --muted-foreground: #48645f;
+  --accent: #dcf0ec;
+  --accent-foreground: #08211e;
+  --destructive: #b3372a;
+  --border: #cde4df;
+  --input: #a9cdc5;
+  --ring: #0b6156;
+  --moon: #259485;
+  --star: #5ccfbd;
+  --warm: #c9552a;
+  --sky: #c4ece4;
+  --haze: #ffe3d3;
+  --code-keyword: #0b7568;
+  --code-string: #b4491f;
+  --code-call: #2a5fb8;
+  --radius: 0.75rem;
+}
+
+/* Night: the moon over dark water. */
+.dark {
+  color-scheme: dark;
+  --background: #051513;
+  --foreground: #e9faf6;
+  --card: #0a211e;
+  --card-foreground: #e9faf6;
+  --popover: #0a211e;
+  --popover-foreground: #e9faf6;
+  --primary: #74ecd8;
+  --primary-foreground: #03211c;
+  --secondary: #103630;
+  --secondary-foreground: #e9faf6;
+  --muted: #0d2a26;
+  --muted-foreground: #9cc0b9;
+  --accent: #103630;
+  --accent-foreground: #e9faf6;
+  --destructive: #f08a7e;
+  --border: #1a4039;
+  --input: #275a51;
+  --ring: #74ecd8;
+  --moon: #4fd0bc;
+  --star: #b4f7ea;
+  --warm: #ffb48c;
+  --sky: #0f4a42;
+  --haze: #2c2a25;
+  --code-keyword: #74ecd8;
+  --code-string: #ffb48c;
+  --code-call: #93c6ff;
+}
+
+/* A tinted section, for rhythm between plain ones. */
+.tide {
+  --background: #e3f4f0;
+  --card: #f9fefd;
+  --border: #bcdcd5;
+  background-color: var(--background);
+}
+.dark .tide {
+  --background: #082420;
+  --card: #0c302a;
+  --border: #1f4c44;
+}
+
+/* A bright panel for the main call to action, the same in both themes. */
+.beacon {
+  color-scheme: light;
+  --foreground: #04211d;
+  --muted-foreground: #0d3f38;
+  --primary: #04211d;
+  --primary-foreground: #e9faf6;
+  --moon: #0a5a4f;
+  --warm: #c04a1f;
+  background: linear-gradient(105deg, #7eead8 20%, #a5efdf 60%, #ffcfb2);
+  color: var(--foreground);
+}
+
+@theme inline {
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-heading: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-moon: var(--moon);
+  --color-warm: var(--warm);
+  --color-sky: var(--sky);
+  --color-haze: var(--haze);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply scroll-pt-24 bg-background;
+  }
+  body {
+    @apply overflow-x-clip bg-background font-sans text-base text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-medium tracking-tight text-balance;
+  }
+  p {
+    @apply text-pretty;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: #4fd0bc;
+    color: #03211c;
+  }
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+/*
+ * Heading sizes. The page title also follows the window's height, so it fits
+ * on short laptop screens.
+ */
+@utility title-page {
+  font-size: clamp(2.25rem, min(4.3vw, 8.4svh), 4rem);
+  line-height: 1.06;
+  letter-spacing: -0.032em;
+  word-spacing: 0.06em;
+}
+@utility title-section {
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.026em;
+  word-spacing: 0.08em;
+}
+@utility title-item {
+  font-size: clamp(1.1875rem, 1.5vw, 1.375rem);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  word-spacing: 0.04em;
+}
+
+@utility text-link {
+  text-decoration: underline;
+  text-decoration-color: var(--moon);
+  text-underline-offset: 0.25em;
+  transition: text-underline-offset 200ms;
+  &:hover {
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.4em;
+  }
+}
+
+/* A soft light that follows the pointer. Pair with trackPointer(). */
+@utility spotlight {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(
+      22rem circle at var(--x, 50%) var(--y, 50%),
+      color-mix(in oklab, var(--moon) 20%, transparent),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 300ms;
+    pointer-events: none;
+  }
+  &:hover::before {
+    opacity: 1;
+  }
+}
